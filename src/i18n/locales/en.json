@@ -2467,5 +2467,26 @@
         "prompt": "I feel lost and don't know where my life is going."
       }
     }
+  },
+  "liveVoice": {
+    "title": "Talk with {{name}}",
+    "connecting": "Connecting …",
+    "ending": "Ending the call …",
+    "muted": "Microphone is muted",
+    "lookingUp": "{{name}} is looking it up in the Bible …",
+    "listening": "{{name}} is listening. Just speak.",
+    "ended": "Call ended. Good to have you here.",
+    "intro": "A real conversation: you speak, {{name}} answers right away. You can interrupt at any time.",
+    "close": "Close voice call",
+    "you": "You",
+    "error": "The call could not connect. Please start again.",
+    "speakFirst": "Just say hello to begin.",
+    "restart": "Start a new call",
+    "start": "Start call",
+    "play": "Turn on sound",
+    "unmute": "Unmute microphone",
+    "mute": "Mute microphone",
+    "end": "End call",
+    "footer": "{{name}} is a fictional character; the voice comes from a computer program. Anonymous, no sign-up. In an emergency, call your local crisis line."
   }
 }

@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+import { liveVoiceDev } from "./live-vite-plugin";
 
 export default defineConfig({
   tanstackStart: {
@@ -15,6 +16,7 @@ export default defineConfig({
   },
   vite: {
     // Keeps the MCP server bundled as the existing backend function (stable /mcp URL for ChatGPT).
-    plugins: [mcpPlugin()],
+    // liveVoiceDev serves the /api/live voice socket in the dev preview.
+    plugins: [mcpPlugin(), liveVoiceDev()],
   },
 });

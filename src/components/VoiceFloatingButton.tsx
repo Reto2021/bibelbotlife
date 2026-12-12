@@ -50,8 +50,8 @@ export function VoiceFloatingButton() {
         <button
           onClick={() => { setShowTeaser(false); setOpen(true); }}
           className="relative h-14 w-14 rounded-full bg-secondary text-secondary-foreground shadow-[0_4px_20px_hsl(var(--secondary)/0.4)] hover:shadow-[0_4px_28px_hsl(var(--secondary)/0.5)] hover:scale-105 transition-all duration-300 flex items-center justify-center"
-          aria-label="Voice-Gespräch starten"
-          title="Voice-Gespräch mit BibleBot"
+          aria-label="Live-Gespräch starten"
+          title="Live-Gespräch mit Lea oder Jonas"
         >
           <span className="absolute inset-0 rounded-full bg-secondary/30 animate-ping" style={{ animationDuration: "3s" }} />
           <Phone className="h-6 w-6 relative z-10" />
