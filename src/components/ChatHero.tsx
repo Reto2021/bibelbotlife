@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import bibelbotLogo from "@/assets/biblebot-logo.png";
-import { Search, ArrowRight, Loader2, Mic, MicOff, Send, Menu, LogIn, X, Accessibility, Volume2, VolumeX, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Search, ArrowRight, Loader2, Mic, Square, AudioLines, Send, Menu, LogIn, X, Accessibility, Volume2, VolumeX, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTTS } from "@/hooks/use-tts";
 
@@ -10,7 +10,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTrack } from "@/components/AnalyticsProvider";
 import { openLifeWheel } from "@/components/LifeWheel";
 import { CompanionHero } from "@/components/CompanionHero";
-import { CHAT_OPEN_EVENT, CHAT_RESET_EVENT, type ChatMode } from "@/lib/chat-events";
+import { CHAT_OPEN_EVENT, CHAT_RESET_EVENT, openBibleBotVoice, type ChatMode } from "@/lib/chat-events";
+import { useDictation } from "@/hooks/use-dictation";
 import ReactMarkdown from "react-markdown";
 import { ShareButton } from "@/components/ShareButton";
 import { VerseShareCard, extractMainVerse } from "@/components/VerseShareCard";
@@ -78,16 +79,6 @@ const TOPIC_CHIPS: TopicChip[] = [
   { emoji: "⛪", key: "faithdoubt" },
   { emoji: "🤝", key: "forgiveness" },
 ];
-
-const SpeechRecognition =
-  typeof window === "undefined"
-    ? undefined
-    : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-function getSpeechLang(lang: string): string {
-  const map: Record<string, string> = { de: "de-CH", en: "en-US", fr: "fr-FR", es: "es-ES" };
-  return map[lang] || "de-CH";
-}
 
 const CHAT_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1/bibelbot-chat`;
 const QA_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1/bibelbot-qa`;
@@ -345,11 +336,6 @@ function LiveDemoPreview({ onTryIt }: { onTryIt: () => void }) {
 
 export function ChatHero() {
   const { t, i18n } = useTranslation();
-  // Voice input support is only known in the browser; resolve after hydration.
-  const [speechSupported, setSpeechSupported] = useState(false);
-  useEffect(() => {
-    setSpeechSupported(!!SpeechRecognition);
-  }, []);
   const [input, setInput] = useState("");
   const [placeholder, setPlaceholder] = useState("");
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -357,7 +343,6 @@ export function ChatHero() {
   const [isFocused, setIsFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("normal");
-  const [isListening, setIsListening] = useState(false);
   const [showMoreChips, setShowMoreChips] = useState(false);
   const [loginHintDismissed, setLoginHintDismissed] = useState(true);
   // Stored preference is read after hydration so server and first client render match.
@@ -370,7 +355,6 @@ export function ChatHero() {
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
   const conversationIdRef = useRef<string | null>(null);
   const { track } = useTrack();
   const { toast } = useToast();
@@ -899,34 +883,27 @@ export function ChatHero() {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
   };
 
-  const startListening = useCallback(() => {
-    if (!SpeechRecognition) {
-      toast({ title: "Spracheingabe nicht verfügbar", description: "Dein Browser unterstützt diese Funktion leider nicht.", variant: "destructive" });
-      return;
-    }
-    const recognition = new SpeechRecognition();
-    recognition.lang = getSpeechLang(i18n.language);
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.onresult = (event: any) => { const transcript = Array.from(event.results).map((r: any) => r[0].transcript).join(""); setInput(transcript); };
-    recognition.onend = () => setIsListening(false);
-    recognition.onerror = (event: any) => {
-      setIsListening(false);
-      if (event?.error === "not-allowed") {
-        toast({ title: "Mikrofon blockiert", description: "Bitte erlaube den Mikrofonzugriff und tippe nochmals auf das Symbol.", variant: "destructive" });
-      }
-    };
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-      setIsListening(true);
-    } catch (error) {
-      setIsListening(false);
-      toast({ title: "Aufnahme konnte nicht starten", description: error instanceof Error ? error.message : "Bitte tippe nochmals auf das Mikrofon.", variant: "destructive" });
-    }
-  }, [i18n.language, toast]);
-
-  const stopListening = useCallback(() => { recognitionRef.current?.stop(); setIsListening(false); }, []);
+  const dictation = useDictation({
+    language: i18n.language,
+    onText: (text) => setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text)),
+    onError: (error) => {
+      if (error === "empty") return;
+      const description =
+        error === "blocked"
+          ? t("chat.micBlocked", "Bitte erlaube den Mikrofonzugriff und tippe nochmals auf das Mikrofon.")
+          : error === "unsupported"
+            ? t("chat.noVoice")
+            : t("chat.transcribeFailed", "Die Aufnahme konnte nicht in Text umgewandelt werden. Bitte versuche es nochmals.");
+      toast({ title: t("chat.errorTitle"), description, variant: "destructive" });
+    },
+  });
+  const isListening = dictation.isRecording;
+  const isTranscribing = dictation.isTranscribing;
+  const toggleDictation = isListening ? dictation.stop : dictation.start;
+  const dictationLabel = isListening
+    ? t("chat.stopVoice")
+    : t("chat.dictate", "Diktieren: sprechen, als Text einfügen");
+  const liveLabel = t("chat.startLive", "Live-Gespräch starten");
 
   const handleSelectConversation = useCallback((id: string) => {
     loadMessages(id);
@@ -1033,20 +1010,31 @@ export function ChatHero() {
                         }
                       }}
                       placeholder={isFocused ? t("chatHero.focusPlaceholder") : placeholder + "│"}
-                      className="w-full bg-transparent pl-12 pr-24 py-4 md:pl-14 md:py-5 text-base md:text-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden rounded-2xl"
+                      className="w-full bg-transparent pl-12 pr-36 py-4 md:pl-14 md:py-5 text-base md:text-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden rounded-2xl"
                       aria-label={t("chatHero.ariaLabel")}
                       autoComplete="off"
                     />
                     <div className="absolute right-3 flex items-center gap-1.5">
-                      {speechSupported && (
+                      <button
+                        type="button"
+                        onClick={toggleDictation}
+                        disabled={isTranscribing}
+                        aria-label={dictationLabel}
+                        title={dictationLabel}
+                        aria-pressed={isListening}
+                        className={`h-9 rounded-xl flex items-center justify-center gap-1.5 transition-all duration-200 ${isListening ? "bg-destructive text-destructive-foreground px-2.5" : "w-9 text-muted-foreground hover:text-foreground hover:bg-muted"}`}
+                      >
+                        {isTranscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : isListening ? <><Square className="h-3.5 w-3.5 fill-current" /><span className="text-xs tabular-nums">{dictation.seconds}s</span></> : <Mic className="h-4 w-4" />}
+                      </button>
+                      {!input.trim() && !isListening && !isTranscribing && (
                         <button
                           type="button"
-                          onClick={isListening ? stopListening : startListening}
-                          aria-label={isListening ? "Aufnahme stoppen" : "Spracheingabe starten"}
-                          aria-pressed={isListening}
-                          className={`h-9 w-9 rounded-xl flex items-center justify-center transition-all duration-200 ${isListening ? "bg-destructive text-destructive-foreground animate-pulse" : "text-muted-foreground/60 hover:text-foreground hover:bg-muted"}`}
+                          onClick={openBibleBotVoice}
+                          aria-label={liveLabel}
+                          title={liveLabel}
+                          className="h-10 w-10 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center transition-all duration-200 hover:bg-secondary/90"
                         >
-                          {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                          <AudioLines className="h-5 w-5" />
                         </button>
                       )}
                       <button
@@ -1290,11 +1278,12 @@ export function ChatHero() {
                       className={`${s.inputHeight} max-h-[120px] ${s.inputText} resize-none`}
                       rows={isSenior ? 2 : 1}
                     />
-                    {speechSupported && (
-                      <Button size="icon" variant={isListening ? "destructive" : "outline"} onClick={isListening ? stopListening : startListening} aria-pressed={isListening} aria-label={isListening ? "Aufnahme stoppen" : "Spracheingabe starten"} className={`${s.btnSize} shrink-0 ${isListening ? "animate-pulse" : ""}`}>
-                        {isListening ? <Mic className={s.btnIcon} /> : <MicOff className={s.btnIcon} />}
-                      </Button>
-                    )}
+                    <Button size="icon" variant={isListening ? "destructive" : "outline"} onClick={toggleDictation} disabled={isTranscribing} aria-pressed={isListening} aria-label={dictationLabel} title={dictationLabel} className={`${s.btnSize} shrink-0`}>
+                      {isTranscribing ? <Loader2 className={`${s.btnIcon} animate-spin`} /> : isListening ? <Square className={`${s.btnIcon} fill-current`} /> : <Mic className={s.btnIcon} />}
+                    </Button>
+                    <Button size="icon" variant="secondary" onClick={openBibleBotVoice} aria-label={liveLabel} title={liveLabel} className={`${s.btnSize} shrink-0`}>
+                      <AudioLines className={s.btnIcon} />
+                    </Button>
                     <Button size="icon" onClick={() => sendMessage(input)} disabled={!input.trim() || isLoading} className={`${s.btnSize} shrink-0`}>
                       <Send className={s.btnIcon} />
                     </Button>

@@ -802,8 +802,8 @@ export function BibleBotChat() {
           <button
             onClick={() => setVoiceModeOpen(true)}
             className="text-muted-foreground hover:text-primary transition-colors p-1.5 rounded-lg hover:bg-primary/10"
-            aria-label="Voice-Gespräch starten"
-            title="Voice-Gespräch starten"
+            aria-label={t("chat.startLive", "Live-Gespräch starten")}
+            title={t("chat.startLive", "Live-Gespräch starten")}
           >
             <Phone className="h-4 w-4" />
           </button>
@@ -1045,7 +1045,7 @@ export function BibleBotChat() {
                 disabled={isTranscribing}
                 className={`rounded-full ${isListening ? "text-destructive" : "text-muted-foreground hover:text-foreground"}`}
                 aria-label={isListening ? t("chat.stopVoice") : t("chat.startVoice")}
-                title={isListening ? t("chat.stopVoice") : t("chat.startVoice", "Spracheingabe")}
+                title={isListening ? t("chat.stopVoice") : t("chat.dictate", "Diktieren: sprechen, als Text einfügen")}
               >
                 {isTranscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
               </Button>
