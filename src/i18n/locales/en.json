@@ -2427,5 +2427,45 @@
     "lifeQuestions": "Questions for your journey",
     "prayer": "A prayer for this",
     "meaningLink": "Meaning"
+  },
+  "sanctuary": {
+    "moodQuestion": "How are you feeling right now?",
+    "trustAnon": "Anonymous, no sign-up",
+    "trustFree": "Free",
+    "trustVerified": "Verified Bible verses",
+    "trustEmergency": "In crisis: call your local emergency line",
+    "more": "Discover more",
+    "mood": {
+      "tired": {
+        "emoji": "😮‍💨",
+        "label": "Tired",
+        "prompt": "I'm just tired. Everything is too much right now."
+      },
+      "empty": {
+        "emoji": "🕳️",
+        "label": "Empty",
+        "prompt": "I feel empty and I don't know why."
+      },
+      "anxious": {
+        "emoji": "😟",
+        "label": "Anxious",
+        "prompt": "I'm anxious and can't find peace."
+      },
+      "grateful": {
+        "emoji": "🙏",
+        "label": "Grateful",
+        "prompt": "I'm grateful today and want to share it with God."
+      },
+      "angry": {
+        "emoji": "😤",
+        "label": "Angry",
+        "prompt": "I'm angry – at others, maybe even at God."
+      },
+      "lost": {
+        "emoji": "🧭",
+        "label": "Lost",
+        "prompt": "I feel lost and don't know where my life is going."
+      }
+    }
   }
 }

@@ -261,18 +261,9 @@ export function SiteHeader() {
             <MapPin className="h-4 w-4 text-primary" />
             {t("nav.crossways", "Kreuzwege")}
           </Link>
-          <Link to="/churches" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
-            <BookOpen className="h-4 w-4 text-primary" />
-            {t("church.directoryBadge")}
-          </Link>
-          <Link to="/connect" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
-            <Bot className="h-4 w-4 text-primary" />
-            {t("nav.connectChatGPT", "In ChatGPT verbinden")}
-          </Link>
-
           {/* For professionals */}
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-3 pt-3 pb-1">
-            {t("nav.professionals", "Für Fachpersonen")}
+            {t("nav.more", "Mehr")}
           </p>
           <Link to="/for-churches" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
             <Building2 className="h-4 w-4 text-primary" />
@@ -282,6 +273,15 @@ export function SiteHeader() {
             <HeartHandshake className="h-4 w-4 text-primary" />
             {t("nav.forCelebrantsMobile")}
           </Link>
+          <Link to="/churches" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+            <BookOpen className="h-4 w-4 text-primary" />
+            {t("church.directoryBadge")}
+          </Link>
+          <Link to="/connect" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-primary/10 transition-colors" onClick={() => setMobileMenuOpen(false)}>
+            <Bot className="h-4 w-4 text-primary" />
+            {t("nav.connectChatGPT", "In ChatGPT verbinden")}
+          </Link>
+
 
           {/* Support & legal */}
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-3 pt-3 pb-1">

@@ -1082,80 +1082,30 @@ export function ChatHero() {
                   )}
                 </motion.form>
 
-                {/* === Quick CTAs – smart rotation === */}
+                {/* === Mood picker – starts a fitting dialog === */}
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.25 }}
-                  className="flex flex-col sm:grid sm:grid-cols-3 gap-2 max-w-2xl mx-auto mb-5 w-full"
+                  className="max-w-2xl mx-auto w-full text-center"
                 >
-                  {smartQuickCTAs.map((card) => (
-                    <button
-                      key={card.key}
-                      onClick={() => { trackTileClick(card.key); sendMessage(card.prompt); }}
-                      className="group flex items-center gap-3 sm:gap-2 bg-card/70 backdrop-blur-xs border border-border rounded-xl px-4 sm:px-3 py-3 sm:py-2.5 hover:border-primary/40 hover:shadow-md hover:bg-card transition-all duration-200 cursor-pointer min-w-0"
-                    >
-                      <span className="text-xl sm:text-xl shrink-0">{card.emoji}</span>
-                      <div className="text-left min-w-0">
-                        <span className="text-sm sm:text-sm font-medium text-foreground group-hover:text-primary transition-colors leading-tight block">{card.title}</span>
-                        <span className="text-xs text-muted-foreground leading-snug line-clamp-1 sm:hidden block">{card.desc}</span>
-                      </div>
-                    </button>
-                  ))}
-                </motion.div>
-
-                {/* === Live Demo – auto-typing wow moment === */}
-                <LiveDemoPreview key={i18n.resolvedLanguage || i18n.language} onTryIt={() => inputRef.current?.focus()} />
-
-                {/* === Social Proof – inline compact === */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.3, delay: 0.4 }}
-                  className="flex justify-center gap-6 sm:gap-10 mb-4 max-w-2xl mx-auto"
-                >
-                  {[
-                    { value: "2'500+", label: t("social.conversations") },
-                    { value: "36", label: t("social.languages") },
-                    { value: "35+", label: t("social.bibles") },
-                  ].map((stat) => (
-                    <div key={stat.label} className="text-center">
-                      <p className="text-lg sm:text-xl font-bold text-primary">{stat.value}</p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">{stat.label}</p>
-                    </div>
-                  ))}
-                </motion.div>
-
-                {/* Topic chips */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.5 }} className="max-w-2xl mx-auto mb-4">
-                  <div className="flex flex-wrap justify-center gap-1.5">
-                    {visibleChips.map((chip) => (
+                  <p className="text-sm text-muted-foreground mb-3">
+                    {t("sanctuary.moodQuestion", { defaultValue: "Wie geht es dir gerade?" })}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {(["tired", "empty", "anxious", "grateful", "angry", "lost"] as const).map((m) => (
                       <button
-                        key={chip.key}
-                        onClick={() => handleChipClick(chip)}
-                        className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-border bg-card/50 text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-card transition-all duration-200"
+                        key={m}
+                        type="button"
+                        data-mood={m}
+                        onClick={() => { trackTileClick(`mood-${m}`); sendMessage(t(`sanctuary.mood.${m}.prompt`)); }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-card/60 text-sm text-foreground hover:border-primary/50 hover:bg-primary/5 transition-colors"
                       >
-                        <span>{chip.emoji}</span>
-                        <span>{t(`tiles.${chip.key}.title`)}</span>
+                        <span aria-hidden="true">{t(`sanctuary.mood.${m}.emoji`)}</span>
+                        {t(`sanctuary.mood.${m}.label`)}
                       </button>
                     ))}
-                    {!showMoreChips && (
-                      <button onClick={() => setShowMoreChips(true)} className="text-[11px] px-2.5 py-1 rounded-full border border-border bg-card/50 text-primary hover:bg-card transition-all duration-200">
-                        +{TOPIC_CHIPS.length - 8} {t("tiles.showMore")}
-                      </button>
-                    )}
                   </div>
-                </motion.div>
-
-                {/* Bible quote – compact */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.6 }} className="max-w-2xl mx-auto w-full">
-                  <button
-                    onClick={() => sendMessage(t("verseExplain", { quote: dailyVerse.quote, ref: dailyVerse.ref }))}
-                    className="relative w-full bg-card/40 backdrop-blur-xs rounded-xl px-6 py-4 border border-primary/10 text-center overflow-hidden cursor-pointer hover:border-primary/30 hover:shadow-md transition-all duration-300 group"
-                  >
-                    <p className="text-foreground/70 italic text-sm sm:text-base leading-relaxed font-serif">{dailyVerse.quote}</p>
-                    <p className="text-primary/50 text-xs mt-1.5 font-medium">– {dailyVerse.ref}</p>
-                  </button>
                 </motion.div>
 
                 {/* Previous conversations hint */}

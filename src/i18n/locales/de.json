@@ -2459,5 +2459,45 @@
     "lifeQuestions": "Fragen für deinen Weg",
     "prayer": "Ein Gebet dazu",
     "meaningLink": "Bedeutung"
+  },
+  "sanctuary": {
+    "moodQuestion": "Wie geht es dir gerade?",
+    "trustAnon": "Anonym, ohne Anmeldung",
+    "trustFree": "Kostenlos",
+    "trustVerified": "Geprüfte Bibelstellen",
+    "trustEmergency": "In Not: Dargebotene Hand 143",
+    "more": "Mehr entdecken",
+    "mood": {
+      "tired": {
+        "emoji": "😮‍💨",
+        "label": "Müde",
+        "prompt": "Ich bin einfach müde. Alles ist zu viel gerade."
+      },
+      "empty": {
+        "emoji": "🕳️",
+        "label": "Leer",
+        "prompt": "Ich fühle mich leer und weiss nicht warum."
+      },
+      "anxious": {
+        "emoji": "😟",
+        "label": "Ängstlich",
+        "prompt": "Ich habe Angst und komme nicht zur Ruhe."
+      },
+      "grateful": {
+        "emoji": "🙏",
+        "label": "Dankbar",
+        "prompt": "Ich bin heute dankbar und möchte das mit Gott teilen."
+      },
+      "angry": {
+        "emoji": "😤",
+        "label": "Wütend",
+        "prompt": "Ich bin wütend – auf andere, vielleicht auch auf Gott."
+      },
+      "lost": {
+        "emoji": "🧭",
+        "label": "Verloren",
+        "prompt": "Ich fühle mich verloren und weiss nicht, wohin mit meinem Leben."
+      }
+    }
   }
 }
