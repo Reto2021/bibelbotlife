@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleLiveRequest } from "./lib/live-relay.server";
+import { handleGeminiRequest } from "./lib/gemini-live.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -49,6 +50,9 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       // Live voice calls keep a WebSocket open for the whole conversation.
+      if (new URL(request.url).pathname === "/api/live-gemini") {
+        return handleGeminiRequest(request);
+      }
       if (new URL(request.url).pathname === "/api/live") {
         return handleLiveRequest(request);
       }

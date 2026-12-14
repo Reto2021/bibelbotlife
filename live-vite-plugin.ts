@@ -68,12 +68,29 @@ export function liveVoiceDev(): Plugin {
       const sockets = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024 });
       let disposed = false;
       const upgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => {
-        if (request.url?.split("?", 1)[0] !== "/api/live") return;
+        const path = request.url?.split("?", 1)[0];
+        if (path !== "/api/live" && path !== "/api/live-gemini") return;
         socket.on("error", () => {});
         const timer = setTimeout(() => socket.destroy(), 10_000);
         timer.unref();
         void (async () => {
           try {
+            if (path === "/api/live-gemini") {
+              const gemini = (await server.ssrLoadModule("/src/lib/gemini-live.server.ts")) as typeof import("./src/lib/gemini-live.server");
+              const relay = (await server.ssrLoadModule("/src/lib/live-relay.server.ts")) as typeof import("./src/lib/live-relay.server");
+              const rejected = relay.validateLiveUpgrade(upgradeRequest(request), { allowMissingOrigin: true });
+              if (rejected) return rejectUpgrade(socket, rejected.status);
+              if (!process.env["GOOGLE_API_KEY"]) return rejectUpgrade(socket, 503);
+              if (socket.destroyed) return;
+              sockets.handleUpgrade(request, socket, head, (connection) => {
+                gemini.bindGeminiConnection(liveSocket(connection), () => new Promise((resolve, reject) => {
+                  const upstream = new WebSocket(gemini.GEMINI_SOCKET_URL.replace("https:", "wss:"), { headers: { "x-goog-api-key": process.env["GOOGLE_API_KEY"]! } });
+                  upstream.once("open", () => resolve(liveSocket(upstream)));
+                  upstream.once("error", () => reject(new Error("Google connection rejected")));
+                }));
+              });
+              return;
+            }
             const relay = (await server.ssrLoadModule(
               "/src/lib/live-relay.server.ts",
             )) as typeof import("./src/lib/live-relay.server");

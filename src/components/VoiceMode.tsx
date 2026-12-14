@@ -6,6 +6,7 @@ import jonasImg from "@/assets/companions/jonas.jpg";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
+import { useGeminiLive } from "@/hooks/use-gemini-live";
 
 const STORAGE_KEY = "bibelbot-companion";
 type Persona = "lea" | "jonas";
@@ -25,6 +26,7 @@ interface VoiceModeProps {
 export function VoiceMode({ open, onClose }: VoiceModeProps) {
   const { t, i18n } = useTranslation();
   const [persona, setPersona] = useState<Persona>("lea");
+  const [provider, setProvider] = useState<"gpt" | "gemini">("gpt");
   const [userText, setUserText] = useState("");
   const [botText, setBotText] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
@@ -61,10 +63,15 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
     }
   }, []);
 
-  const voice = useLiveVoice({
+  const gptVoice = useLiveVoice({
     onEvent,
     getStartParams: () => ({ companion: personaRef.current, language: i18n.language || "de" }),
   });
+  const geminiVoice = useGeminiLive({
+    onEvent,
+    getStartParams: () => ({ companion: personaRef.current, language: i18n.language || "de" }),
+  });
+  const voice = provider === "gemini" ? geminiVoice : gptVoice;
   const { status, stop } = voice;
   const idle = status === "idle" || status === "closed";
 
@@ -140,7 +147,8 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
   return (
     <>
       {/* Stays mounted so the call's sound is never cut off by a re-render. */}
-      <audio ref={voice.audioRef} autoPlay playsInline className="hidden" />
+      <audio ref={gptVoice.audioRef} autoPlay playsInline className="hidden" />
+      <audio ref={geminiVoice.audioRef} autoPlay playsInline className="hidden" />
       {open && (
         <div
           role="dialog"
@@ -160,6 +168,27 @@ export function VoiceMode({ open, onClose }: VoiceModeProps) {
             <h2 className="text-2xl font-semibold text-foreground">
               {t("liveVoice.title", { defaultValue: "Gespräch mit {{name}}", name })}
             </h2>
+
+            {idle && (
+              <fieldset className="w-full space-y-2">
+                <legend className="w-full text-sm text-muted-foreground mb-2">
+                  {t("liveVoice.provider", { defaultValue: "Gesprächstechnologie" })}
+                </legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["gpt", "gemini"] as const).map((id) => (
+                    <label key={id} className={cn("cursor-pointer rounded-xl border px-3 py-3 text-sm", provider === id ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground")}>
+                      <input type="radio" name="live-provider" value={id} checked={provider === id} onChange={() => { setProvider(id); setUserText(""); setBotText(""); setLookingUp(false); }} className="mr-2 accent-primary" />
+                      {id === "gpt" ? "GPT Live" : "Gemini Live"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <p className="text-xs text-muted-foreground -mt-3">
+              {provider === "gemini"
+                ? t("liveVoice.googleNotice", { defaultValue: "Gemini 4 Live · Mit dem Start wird dein Audio an Google gesendet. Abrechnung über das Google-Konto des Betreibers." })
+                : t("liveVoice.gptNotice", { defaultValue: "GPT Live 1.1 · Das bisherige Sprachgespräch bleibt verfügbar." })}
+            </p>
 
             {idle && (
               <div

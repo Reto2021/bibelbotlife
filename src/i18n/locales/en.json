@@ -2473,6 +2473,9 @@
     }
   },
   "liveVoice": {
+    "provider": "Conversation technology",
+    "googleNotice": "Gemini 4 Live · Starting sends your audio to Google. Usage is billed to the operator's Google account.",
+    "gptNotice": "GPT Live 1.1 · The existing voice conversation remains available.",
     "title": "Talk with {{name}}",
     "connecting": "Connecting …",
     "ending": "Ending the call …",
